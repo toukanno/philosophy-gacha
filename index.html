@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哲学ガチャ</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}h1{font-size:2rem;margin-bottom:.4rem}.sub{color:#94a3b8;font-size:.9rem}main{max-width:800px;margin:2rem auto;padding:0 1.5rem}.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}h2{color:#38bdf8;margin-bottom:1rem;font-size:1.1rem}.btn{padding:.7rem 1.5rem;background:#38bdf8;border:none;border-radius:6px;color:#0f172a;cursor:pointer;font-size:.95rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}.btn:hover{opacity:.8}.btn.red{background:#ef4444;color:#fff}.btn.green{background:#10b981;color:#fff}.btn.yellow{background:#f59e0b;color:#000}
+body{background:linear-gradient(135deg,#0d0d1a,#1a1a2e)}
+.gacha-machine{text-align:center;padding:2rem}
+.ball{font-size:6rem;cursor:pointer;display:inline-block;animation:spin 0s;transition:transform .3s}
+.ball.spinning{animation:spin .5s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.gacha-btn{padding:1.2rem 3rem;font-size:1.2rem;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:50px;color:#fff;cursor:pointer;font-family:inherit;font-weight:700;box-shadow:0 4px 20px rgba(124,58,237,.4);margin-top:1rem;transition:transform .2s}
+.gacha-btn:hover{transform:scale(1.05)}
+.quote-card{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);border-radius:12px;padding:1.5rem;margin-top:1.5rem;display:none;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.philosopher{color:#a78bfa;font-size:.9rem;margin-bottom:.5rem}
+.quote{font-size:1.1rem;line-height:1.8;font-style:italic;color:#f1f5f9}
+.rarity{display:inline-block;padding:.2rem .8rem;border-radius:999px;font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+.history{display:flex;flex-wrap:wrap;gap:.5rem}
+.hist-chip{padding:.3rem .7rem;background:rgba(255,255,255,.06);border-radius:999px;font-size:.75rem;color:#94a3b8}
+</style></head><body>
+<header><h1>🎰 哲学ガチャ</h1><p class="sub">偉人の名言をガチャで引こう</p></header>
+<main>
+<div class="panel gacha-machine">
+  <div class="ball" id="ball">🔮</div>
+  <br>
+  <button class="gacha-btn" onclick="gacha()">ガチャを引く！</button>
+  <div class="quote-card" id="card">
+    <div class="rarity" id="rarity"></div>
+    <div class="philosopher" id="phil"></div>
+    <div class="quote" id="quote"></div>
+  </div>
+</div>
+<div class="panel">
+  <h2>引いた哲学者</h2>
+  <div class="history" id="history"><span style="color:#94a3b8;font-size:.85rem">まだ引いていません</span></div>
+</div>
+</main>
+<script>
+const quotes=[
+  {r:"UR",color:"#ffd700",name:"ソクラテス",quote:"無知の知。知らないということを知ることが知恵の始まりである。"},
+  {r:"UR",color:"#ffd700",name:"アリストテレス",quote:"幸福とは活動であり、状態ではない。"},
+  {r:"SSR",color:"#ef4444",name:"カント",quote:"汝の格率が普遍的法則となることを意志できるように行動せよ。"},
+  {r:"SSR",color:"#ef4444",name:"ニーチェ",quote:"深淵を覗くとき、深淵もまたこちらを覗いている。"},
+  {r:"SSR",color:"#ef4444",name:"デカルト",quote:"我思う、ゆえに我あり。"},
+  {r:"SR",color:"#a78bfa",name:"ハイデガー",quote:"言語は存在の家である。"},
+  {r:"SR",color:"#a78bfa",name:"サルトル",quote:"存在は本質に先立つ。"},
+  {r:"SR",color:"#a78bfa",name:"ウィトゲンシュタイン",quote:"語ることができないことについては、沈黙しなければならない。"},
+  {r:"SR",color:"#a78bfa",name:"カミュ",quote:"不条理とは、人間の叫びと世界の沈黙との対立である。"},
+  {r:"R",color:"#38bdf8",name:"ヘーゲル",quote:"理性的なものは現実的であり、現実的なものは理性的である。"},
+  {r:"R",color:"#38bdf8",name:"ロック",quote:"知識はすべて経験から来る。"},
+  {r:"R",color:"#38bdf8",name:"ルソー",quote:"人間は自由なものとして生まれたが、いたるところで鎖につながれている。"},
+  {r:"R",color:"#38bdf8",name:"マルクス",quote:"哲学者たちは世界をさまざまに解釈してきただけだ。問題は変革することにある。"},
+  {r:"N",color:"#94a3b8",name:"プラトン",quote:"必要は発明の母である。"},
+  {r:"N",color:"#94a3b8",name:"エピクテトス",quote:"人を不安にさせるのは事物ではなく、事物についての見方である。"},
+];
+const weights={UR:3,SSR:10,SR:22,R:35,N:30};
+let history=[];
+function gacha(){
+  const ball=document.getElementById("ball");
+  ball.classList.add("spinning");
+  setTimeout(()=>{
+    ball.classList.remove("spinning");
+    const r=Math.random()*100;
+    let cum=0,q=quotes[quotes.length-1];
+    for(const item of quotes){
+      cum+=weights[item.r];
+      if(r<cum){q=item;break;}
+    }
+    const card=document.getElementById("card");
+    card.style.display="block";
+    document.getElementById("rarity").textContent=q.r;
+    document.getElementById("rarity").style.background=q.color+"33";
+    document.getElementById("rarity").style.color=q.color;
+    document.getElementById("rarity").style.border="1px solid "+q.color;
+    document.getElementById("phil").textContent=q.name;
+    document.getElementById("quote").textContent=q.quote;
+    history.unshift(q);
+    if(history.length>10)history.pop();
+    document.getElementById("history").innerHTML=history.map(h=>
+      `<span class="hist-chip" style="border:1px solid ${h.color}40;color:${h.color}">[${h.r}] ${h.name}</span>`
+    ).join("");
+  },600);
+}
+</script></body></html>
