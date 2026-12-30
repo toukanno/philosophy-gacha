@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する哲学ガチャアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/philosophy-gacha/
+
+## ライセンス
+
+[MIT License](LICENSE)
